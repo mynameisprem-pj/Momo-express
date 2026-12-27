@@ -70,6 +70,8 @@ const ART = {
   icefall: `<rect width="64" height="64" fill="#14205c"/><circle cx="46" cy="15" r="8" fill="#e8efff"/><path d="M4 64l6-34 9 4 5 30zM24 64l5-44 11 6 4 38zM44 64l5-28 9 3 4 25z" fill="#86cdf2"/><path d="M10 30l9 4-1 5-9-3zM29 20l11 6-1 6-11-5zM49 36l9 3-1 5-9-3z" fill="#fff"/>`,
   summit: `<rect width="64" height="64" fill="#ff9f7c"/><path d="M-4 64L32 10l36 54z" fill="#6f7cb0"/><path d="M18 31L32 10l14 21-8-4-6 7-6-6z" fill="#fff"/><path d="M32 11V1" stroke="${INK}" stroke-width="2"/><path d="M32 1h12l-3 3.500 3 3.500H32z" fill="#d9202e"/><path d="M0 56q10-8 20 0 12-8 24 0 10-7 20 0v8H0z" fill="#fff"/>`,
 };
+// The rice terraces without the rain.
+ART.terrace = ART.monsoon.replace(/<path d="M12 6l[^>]*>/, '');
 export const levelArt = (id) => svg('64 64', ART[id], 'art');
 export const stars = (bits, size = '') =>
   `<span class="stars ${size}" role="img" aria-label="${[1, 2, 4].filter((b) => bits & b).length} of 3 stars">${[1, 2, 4].map((b) => `<i class="${bits & b ? 'on' : ''}">${icons.star}</i>`).join('')}</span>`;

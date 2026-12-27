@@ -1,4 +1,4 @@
-import { LEVELS } from './config/levels.js';
+import { PAGE_SIZE, levelAt } from './config/endless.js';
 import { VEHICLES, vehicleById } from './config/vehicles.js';
 import { rideStats } from './config/upgrades.js';
 import { Audio } from './core/audio.js';
@@ -37,6 +37,7 @@ export class App {
     this.root = $('#screen');
     this.screen = null;
     this.level = this.firstOpenLevel();
+    this.page = 0;
     this.viewing = this.save.vehicle;
     this.tab = 'ride';
     this.back = 'home';
@@ -54,17 +55,17 @@ export class App {
   /** The furthest map the player can ride. */
   firstOpenLevel() {
     let index = 0;
-    while (index < LEVELS.length - 1 && !levelLock(this.save, index + 1)) index++;
+    while (!levelLock(this.save, index + 1)) index++;
     return index;
   }
 
   async loadWorld() {
     this.view.setRide(this.save.vehicle, this.paintOf(this.save.vehicle));
-    if (this.view.world?.level === LEVELS[this.level]) return;
-    $('#loading-text').textContent = `Riding to ${LEVELS[this.level].place}`;
+    if (this.view.world?.level === levelAt(this.level)) return;
+    $('#loading-text').textContent = `Riding to ${levelAt(this.level).place}`;
     $('#loading').hidden = false;
     await nextFrame();
-    this.view.load(LEVELS[this.level]);
+    this.view.load(levelAt(this.level));
     $('#loading').hidden = true;
   }
 
@@ -76,7 +77,7 @@ export class App {
   }
 
   show(name, extra = {}) {
-    const { save, level: index, viewing, tab, back, autoGas } = this;
+    const { save, level: index, page, viewing, tab, back, autoGas } = this;
     this.screen = name;
     document.body.dataset.screen = name ?? 'ride';
     this.input.active = !name;
@@ -85,8 +86,9 @@ export class App {
     this.root.innerHTML = name
       ? screens[name]({
           save,
-          level: LEVELS[index],
+          level: levelAt(index),
           index,
+          page,
           viewing,
           tab,
           back,
@@ -120,8 +122,15 @@ export class App {
     const height = Math.max(h, layout === 'tall' ? 1180 : 560);
     sheet.style.height = `${height}px`;
     sheet.dataset.layout = layout;
-    this.root.querySelector('.map-art').innerHTML = drawMap(w, height, layout, this.firstOpenLevel());
-    const next = this.firstOpenLevel();
+    this.root.querySelector('.map-art').innerHTML = drawMap(
+      w,
+      height,
+      layout,
+      Math.min(PAGE_SIZE - 1, Math.max(0, this.firstOpenLevel() - this.page * PAGE_SIZE)),
+      this.page,
+    );
+    // Start from the next delivery, or the first stop on pages that are still ahead.
+    const next = Math.min(PAGE_SIZE - 1, Math.max(0, this.firstOpenLevel() - this.page * PAGE_SIZE));
     const nodes = [...this.root.querySelectorAll('.node')];
     nodes.forEach((node, i) => {
       node.style.left = `${LAYOUTS[layout][i][0]}%`;
@@ -162,7 +171,7 @@ export class App {
     this.audio.setTune(this.level);
     this.audio.effect('start');
     this.playing = true;
-    const { name, segments, hints } = LEVELS[this.level];
+    const { name, segments, hints } = levelAt(this.level);
     if (!hints || hints[0].at > 30) this.hud.toast(name, segments[0].name, 2.4);
   }
 
@@ -197,7 +206,7 @@ export class App {
 
   finish() {
     const run = this.run.summary();
-    const level = LEVELS[this.level];
+    const level = levelAt(this.level);
     this.input.active = false;
     this.input.release();
     this.audio.effect(run.won ? 'win' : 'lose');
@@ -239,7 +248,17 @@ export class App {
   bind() {
     this.act = {
       home: () => (this.leaveRide(), this.show('home')),
-      map: () => (this.leaveRide(), this.show('map')),
+      map: () => {
+        this.leaveRide();
+        this.page = Math.floor(this.firstOpenLevel() / PAGE_SIZE);
+        this.show('map');
+      },
+      page: ({ step }) => {
+        this.page = Math.max(0, this.page + Number(step));
+        this.show('map');
+        const button = this.root.querySelector(`[data-step="${step}"]`);
+        (button.disabled ? button.closest('nav').querySelector('[data-step="1"]') : button).focus();
+      },
       badges: () => this.show('badges'),
       settings: () => this.show('settings'),
       locked: ({ why }) => (this.audio.effect('deny'), this.notice(why, icons.lock)),
@@ -384,7 +403,7 @@ export class App {
       riding,
       speed: run?.speed,
       yak: this.save.vehicle === 'yak',
-      weather: LEVELS[this.level].weather,
+      weather: levelAt(this.level).weather,
       gust: run?.gust,
     });
   }

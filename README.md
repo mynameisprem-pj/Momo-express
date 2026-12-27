@@ -7,10 +7,11 @@ Built with [Three.js](https://threejs.org) and [Vite](https://vite.dev). Every m
 ## The game
 
 - **Ten maps**: Kathmandu, Chitwan, Pokhara, Ghandruk in the rain, Kathmandu by night, Upper Mustang, Namche Bazaar, Base Camp, the Khumbu Icefall by moonlight, and the whole way up Everest.
+- **Levels without end**: after Everest, level 11 and up are generated. Each has its own route, places, weather, customer and special order, gets a little harder, and is the same for every player.
 - **Three stars per map**: deliver, keep 8 momos, arrive at 65° or hotter. Everest opens with 15 stars.
 - **Six vehicles** to buy, from a city scooter to a yak and a rocket scooter, plus four upgrades and eight paint colours.
 - **On the road**: tea warms the momos, chillies boost, scarves block a crash, magnets pull in coins, ramps jump over trouble, near misses pay, and the horn clears animals.
-- **Thirteen badges** with cash rewards. Progress is saved in the browser.
+- **Fifteen badges** with cash rewards. Progress is saved in the browser.
 
 | Action   | Keyboard            | Touch          | Gamepad             |
 | -------- | ------------------- | -------------- | ------------------- |
@@ -67,6 +68,10 @@ src/
 
 `game/run.js` holds all the rules and knows nothing about drawing, which is what lets the tests ride whole maps in milliseconds.
 
+### Levels after Everest
+
+`src/config/endless.js` builds them from the level number. Change the places, special orders or difficulty there. `node scripts/balance.js 47` shows how test riders do on level 47.
+
 ### Add a map
 
-Add an entry to `src/config/levels.js`: a list of road segments (biome, length, name), a customer, the weather and the pay. Then give it a spot in `src/ui/map-art.js` and a picture in `src/ui/icons.js`, and run `node scripts/balance.js` to check the difficulty.
+Add an entry to `src/config/levels.js`: a list of road segments (biome, length, name), a customer, the weather and the pay. The map screen shows ten levels a page, so an eleventh entry also needs a spot in `src/ui/map-art.js` and a stop in `src/config/endless.js`. Give it a picture in `src/ui/icons.js`, then run `node scripts/balance.js` to check the difficulty.

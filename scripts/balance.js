@@ -1,4 +1,5 @@
-// Prints how automatic riders do on every map, or on one: node scripts/balance.js [1-10]
+// Prints how automatic riders do on every map, or on one: node scripts/balance.js [level number]
+import { levelAt } from '../src/config/endless.js';
 import { LEVELS } from '../src/config/levels.js';
 import { VEHICLES } from '../src/config/vehicles.js';
 import { rideStats } from '../src/config/upgrades.js';
@@ -14,11 +15,11 @@ const show = (label, runs) => {
 };
 const seeds = [1, 2, 3, 4, 5, 6, 7, 8];
 const only = Number(process.argv[2]);
-for (const [i, level] of LEVELS.entries()) {
-  if (only && only !== i + 1) continue;
+for (const i of only ? [only - 1] : LEVELS.keys()) {
+  const level = levelAt(i);
   console.log(`${i + 1}. ${level.name}`);
   const go = (stats, opts) => seeds.map((seed) => ({ ...ride(level, stats, { seed, ...opts }), level }));
-  const step = Math.floor(i / 2);
+  const step = Math.min(5, Math.floor(i / 2));
   const kit = { engine: step, tyres: step, hotbox: step, lid: step };
   show('idle', go(rideStats(VEHICLES[0]), { idle: true }).slice(0, 1));
   show('scooter, clumsy', go(rideStats(VEHICLES[0]), { look: 32, react: 24 }));

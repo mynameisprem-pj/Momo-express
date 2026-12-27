@@ -246,7 +246,7 @@ export class Scenery {
       add('fpole', s, 0, { road: true });
       add('fline', s, 0, { road: true });
     };
-    const rng = createRng(level.id.charCodeAt(0) * 31 + level.id.length);
+    const rng = createRng(level.seed ?? level.id.charCodeAt(0) * 31 + level.id.length);
     const tools = { put, front, flags, rng, dark, route };
     for (const segment of route.segments) {
       const last = segment.index === route.segments.length - 1;

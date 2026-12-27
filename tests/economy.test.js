@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { levelAt } from '../src/config/endless.js';
 import { LEVELS } from '../src/config/levels.js';
 import { UPGRADE_LEVELS, UPGRADES, rideStats, upgradeCost } from '../src/config/upgrades.js';
 import { VEHICLES } from '../src/config/vehicles.js';
@@ -69,6 +70,20 @@ test('maps open one after another, and Everest also needs stars', () => {
   assert.match(levelLock(save, 9), /6 more stars/);
   for (const level of LEVELS.slice(0, 6)) save.levels[level.id].stars = 3;
   assert.equal(levelLock(save, 9), null);
+});
+
+test('Everest opens level 11, and every delivery after that opens another', () => {
+  const save = createSave();
+  for (const level of LEVELS) save.levels[level.id] = { stars: 1, best: 0 };
+  assert.equal(levelLock(save, 10), null);
+  for (let index = 10; index < 60; index++) {
+    assert.ok(levelLock(save, index + 1));
+    settle(save, levelAt(index), ride());
+    assert.equal(levelLock(save, index + 1), null);
+  }
+  const loaded = parseSave(JSON.stringify(save));
+  assert.deepEqual([loaded.levels, loaded.money], [save.levels, save.money]);
+  assert.ok(save.badges.includes('level-50') && !save.badges.includes('stars'));
 });
 
 test('buying needs enough money and never goes negative', () => {

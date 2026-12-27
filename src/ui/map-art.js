@@ -4,8 +4,8 @@ import { createRng } from '../core/math.js';
 export const LAYOUTS = {
   wide: [
     [31, 77],
-    [15, 86],
-    [7, 62],
+    [16, 81],
+    [9, 61],
     [21, 52],
     [39, 58],
     [28, 31],
@@ -55,8 +55,18 @@ export const trail = (points) =>
     return `${d}C${a + (x - p) / 6} ${b + (y - q) / 6} ${x - (r - a) / 6} ${y - (s - b) / 6} ${x} ${y}`;
   }, '');
 
+/** Every page of ten levels has its own sky. */
+const SKIES = [
+  ['#2f7fd8', '#ffe2b8'],
+  ['#4a55b8', '#ff9f7c'],
+  ['#101445', '#7a5fc0'],
+  ['#168f9c', '#ffd98a'],
+  ['#8a3f9e', '#ffb27a'],
+];
+
 /** The painted background, drawn to fit whatever size the screen gives it. */
-export function drawMap(w, h, layout, reached) {
+export function drawMap(w, h, layout, reached, page = 0) {
+  const [skyTop, skyLow] = SKIES[page % SKIES.length];
   const rng = createRng(5);
   const at = LAYOUTS[layout].map(([x, y]) => [(x / 100) * w, (y / 100) * h]);
   const [ex, ey] = at[9];
@@ -82,7 +92,7 @@ export function drawMap(w, h, layout, reached) {
   const line = trail(at);
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
     <defs>
-      <linearGradient id="ms" x2="0" y2="1"><stop stop-color="#2f7fd8"/><stop offset="1" stop-color="#ffe2b8"/></linearGradient>
+      <linearGradient id="ms" x2="0" y2="1"><stop stop-color="${skyTop}"/><stop offset="1" stop-color="${skyLow}"/></linearGradient>
       <linearGradient id="mr" x2="0" y2="1"><stop stop-color="#5d679f"/><stop offset="1" stop-color="#a9b6de"/></linearGradient>
     </defs>
     <rect width="${w}" height="${h}" fill="url(#ms)"/>

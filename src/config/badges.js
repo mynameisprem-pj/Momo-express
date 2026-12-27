@@ -1,3 +1,5 @@
+import { LEVELS } from './levels.js';
+
 /** `test` receives the saved game, plus the finished run when there is one. */
 export const BADGES = [
   {
@@ -87,9 +89,22 @@ export const BADGES = [
   {
     id: 'stars',
     name: 'Thirty stars',
-    about: 'Win every star on every map',
+    about: 'Win every star on the first ten maps',
     reward: 3000,
-    test: (s) =>
-      Object.values(s.levels).reduce((n, l) => n + [1, 2, 4].filter((b) => l.stars & b).length, 0) >= 30,
+    test: (s) => LEVELS.every(({ id }) => s.levels[id]?.stars === 7),
+  },
+  {
+    id: 'level-20',
+    name: 'Still hungry',
+    about: 'Deliver level 20',
+    reward: 2500,
+    test: (s) => !!s.levels['endless-10'],
+  },
+  {
+    id: 'level-50',
+    name: 'Momo legend',
+    about: 'Deliver level 50',
+    reward: 6000,
+    test: (s) => !!s.levels['endless-40'],
   },
 ];

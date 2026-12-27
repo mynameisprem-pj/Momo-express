@@ -1,5 +1,6 @@
 import { STAR_GOALS } from '../config/constants.js';
 import { BADGES } from '../config/badges.js';
+import { PAGE_SIZE, levelAt } from '../config/endless.js';
 import { LEVELS, levelLength } from '../config/levels.js';
 import { UPGRADES, UPGRADE_LEVELS, rideStats, upgradeCost } from '../config/upgrades.js';
 import { PAINTS, PAINT_PRICE, VEHICLES, vehicleById } from '../config/vehicles.js';
@@ -7,10 +8,15 @@ import { levelLock, totalStars } from '../game/economy.js';
 import { clock, icons, levelArt, money, stars } from './icons.js';
 
 /** Screens are plain functions from the saved game to HTML. Clicks are handled by `data-act`. */
+const starCount = (save) => {
+  const total = totalStars(save);
+  // Past Everest there is no last star, so there is no total to show.
+  return save.levels[LEVELS.at(-1).id] ? total : `${total}/${LEVELS.length * 3}`;
+};
 const wallet = (save) => `<span class="wallet">${icons.coin}${money(save.money)}</span>`;
 const bar = (save, title, back = 'home') => `
   <header class="bar"><button class="icon" data-act="${back}" aria-label="Back">${icons.back}</button><h2>${title}</h2>
-  <span class="wallet stars-total"><i class="on">${icons.star}</i>${totalStars(save)}/${LEVELS.length * 3}</span>${wallet(save)}</header>`;
+  <span class="wallet stars-total"><i class="on">${icons.star}</i>${starCount(save)}</span>${wallet(save)}</header>`;
 
 export const home = ({ save, touch }) => {
   const started = Object.keys(save.levels).length > 0;
@@ -20,17 +26,22 @@ export const home = ({ save, touch }) => {
     <nav><button data-act="garage"><b>Garage</b><span>${vehicleById(save.vehicle).name}</span></button>
       <button data-act="badges"><b>Badges</b><span>${save.badges.length} of ${BADGES.length}</span></button>
       <button data-act="settings"><b>Settings</b><span>${touch ? 'Sound and controls' : 'Sound and graphics'}</span></button>
-      <div>${wallet(save)}<span class="wallet"><i class="on">${icons.star}</i>${totalStars(save)}/${LEVELS.length * 3}</span></div></nav></section>`;
+      <div>${wallet(save)}<span class="wallet"><i class="on">${icons.star}</i>${starCount(save)}</span></div></nav></section>`;
 };
 
-export const map = ({ save }) => `<section class="map">${bar(save, 'Delivery map')}
+export const map = ({ save, page }) => `<section class="map">${bar(save, 'Delivery map')}
   <div class="map-scroll"><div class="map-sheet"><div class="map-art"></div>
-  ${LEVELS.map((level, i) => {
+  ${Array.from({ length: PAGE_SIZE }, (_, slot) => {
+    const i = page * PAGE_SIZE + slot;
+    const level = levelAt(i);
     const lock = levelLock(save, i);
     const bits = save.levels[level.id]?.stars ?? 0;
     return `<button class="node ${lock ? 'locked' : ''} ${!lock && !bits ? 'next' : ''}" data-act="${lock ? 'locked' : 'brief'}" data-level="${i}" ${lock ? `data-why="${lock.replaceAll('"', '&quot;')}"` : ''}>
-      <span class="pin">${levelArt(level.id)}${lock ? `<em>${icons.lock}</em>` : ''}</span><b>${i + 1}. ${level.place}</b>${lock ? '' : stars(bits)}</button>`;
-  }).join('')}</div></div></section>`;
+      <span class="pin">${levelArt(level.art ?? level.id)}${lock ? `<em>${icons.lock}</em>` : ''}</span><b>${i + 1}. ${level.place}</b>${lock ? '' : stars(bits)}</button>`;
+  }).join('')}</div></div>
+  <nav class="pages"><button class="icon" data-act="page" data-step="-1" aria-label="Earlier levels" ${page ? '' : 'disabled'}>${icons.left}</button>
+    <p><b>Levels ${page * PAGE_SIZE + 1} to ${(page + 1) * PAGE_SIZE}</b><span>${page ? 'New maps, without end' : 'More maps wait beyond Everest'}</span></p>
+    <button class="icon" data-act="page" data-step="1" aria-label="Later levels">${icons.right}</button></nav></section>`;
 
 export const brief = ({ save, level, index, touch }) => {
   const record = save.levels[level.id];
@@ -123,8 +134,8 @@ const LOST = {
   empty: ['The box is empty', 'Every momo fell out on the way. A stronger lid takes a few knocks.'],
 };
 export const results = ({ save, run, pay, level, index }) => {
-  const next = LEVELS[index + 1];
-  const open = next && !levelLock(save, index + 1);
+  const next = levelAt(index + 1);
+  const open = !levelLock(save, index + 1);
   const [title, note] = run.won
     ? [
         run.temperature > STAR_GOALS.temperature ? 'Delivered hot!' : 'Delivered!',
@@ -144,7 +155,7 @@ export const results = ({ save, run, pay, level, index }) => {
         ['Momos', `${run.momos}/10`],
         ['Time', clock(run.time)],
       ];
-  const why = run.won && next && !open && levelLock(save, index + 1);
+  const why = run.won && !open && levelLock(save, index + 1);
   return card(
     `${run.won ? stars(pay.bits, 'huge') : ''}<h2>${title}</h2><p>${note}</p>
     <dl>${facts.map(([k, v]) => `<div><dd>${v}</dd><dt>${k}</dt></div>`).join('')}</dl>

@@ -82,7 +82,7 @@ export function createRoute(level) {
     const i = floor(f);
     return mix(heights[i], heights[i + 1], f - i);
   };
-  const phase = level.id.length * 0.7;
+  const phase = (level.seed ?? level.id.length) * 0.7;
   const wave = (s) => 40 * sin(s / 170 + phase) + 20 * sin(s / 73 + 1 + phase);
   const x = (s) => {
     const k = smooth(60, 700, s) * (1 - 0.75 * smooth(length - 200, length - 20, s));

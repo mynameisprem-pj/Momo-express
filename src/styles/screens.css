@@ -125,6 +125,33 @@
   position: absolute;
   inset: 0;
 }
+.pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: var(--gold);
+  padding: 8px 14px calc(8px + var(--bottom));
+}
+.pages p {
+  width: 250px;
+  text-align: center;
+  line-height: 1.15;
+}
+.pages b {
+  display: block;
+  font-weight: 800;
+  font-size: 20px;
+}
+.pages span {
+  font-size: 15px;
+}
+.pages .icon {
+  background: var(--cream);
+}
+.pages .icon:disabled {
+  visibility: hidden;
+}
 .node {
   position: absolute;
   transform: translate(-50%, -39px);
@@ -918,5 +945,14 @@
   }
   .panel dd {
     font-size: 14px;
+  }
+}
+
+@media (max-height: 520px) {
+  .pages {
+    padding-block: 4px calc(4px + var(--bottom));
+  }
+  .pages .icon {
+    height: 44px;
   }
 }

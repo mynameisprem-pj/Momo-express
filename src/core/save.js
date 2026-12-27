@@ -1,5 +1,6 @@
 import { VEHICLES } from '../config/vehicles.js';
 import { UPGRADES, UPGRADE_LEVELS } from '../config/upgrades.js';
+import { levelAt } from '../config/endless.js';
 import { LEVELS } from '../config/levels.js';
 import { BADGES } from '../config/badges.js';
 
@@ -39,9 +40,12 @@ export function parseSave(text) {
   for (const u of UPGRADES) save.upgrades[u.id] = Math.min(UPGRADE_LEVELS, count(raw.upgrades?.[u.id]));
   for (const v of VEHICLES) if (colour(raw.paint?.[v.id])) save.paint[v.id] = raw.paint[v.id];
   if (Array.isArray(raw.paints)) save.paints = raw.paints.filter(colour);
-  for (const { id } of LEVELS) {
+  // Levels open in order, so generated ones are read until the first that was never delivered.
+  for (let i = 0; ; i++) {
+    const { id } = levelAt(i);
     const stars = count(raw.levels?.[id]?.stars) & 7;
     if (stars) save.levels[id] = { stars, best: count(raw.levels[id].best) };
+    else if (i >= LEVELS.length) break;
   }
   if (Array.isArray(raw.badges))
     save.badges = BADGES.map((b) => b.id).filter((id) => raw.badges.includes(id));

@@ -1,5 +1,5 @@
 import { COLD_TEMPERATURE, MOMOS_PER_BOX, STAR_GOALS } from '../config/constants.js';
-import { LEVELS } from '../config/levels.js';
+import { levelAt } from '../config/endless.js';
 import { VEHICLES, PAINT_PRICE, vehicleById } from '../config/vehicles.js';
 import { UPGRADES, upgradeCost } from '../config/upgrades.js';
 import { BADGES } from '../config/badges.js';
@@ -14,13 +14,13 @@ export const starBits = (run) =>
     : 0;
 export const countStars = (bits = 0) => (bits & 1) + ((bits >> 1) & 1) + ((bits >> 2) & 1);
 export const totalStars = (save) =>
-  LEVELS.reduce((n, level) => n + countStars(save.levels[level.id]?.stars), 0);
+  Object.values(save.levels).reduce((n, { stars }) => n + countStars(stars), 0);
 
 /** null when open, otherwise the reason it is still closed. */
 export function levelLock(save, index) {
-  const level = LEVELS[index];
-  if (index > 0 && !save.levels[LEVELS[index - 1].id]?.stars)
-    return `Deliver "${LEVELS[index - 1].name}" first`;
+  const level = levelAt(index);
+  const previous = index > 0 && levelAt(index - 1);
+  if (previous && !save.levels[previous.id]?.stars) return `Deliver level ${index}, ${previous.place}, first`;
   const missing = (level.starsNeeded ?? 0) - totalStars(save);
   return missing > 0 ? `Win ${missing} more star${missing > 1 ? 's' : ''}` : null;
 }
