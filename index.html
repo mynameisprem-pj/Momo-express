@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Momo Express</title>
+    <meta
+      name="description"
+      content="A colourful 3D delivery game across Nepal. Ride ten maps from Kathmandu to the top of Everest, keep ten momos hot, and fill your garage."
+    />
+    <meta name="theme-color" content="#d9202e" />
+    <meta property="og:title" content="Momo Express" />
+    <meta
+      property="og:description"
+      content="Ten hot momos. Ten maps. One yeti waiting at the top of Mount Everest."
+    />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+  </head>
+  <body>
+    <canvas id="view" aria-hidden="true"></canvas>
+    <div id="hud" hidden></div>
+    <main id="screen"></main>
+    <div id="notices" aria-live="polite"></div>
+    <div id="loading">
+      <div>
+        <svg viewBox="0 0 34 28" aria-hidden="true">
+          <path
+            d="M3 20Q2 11 12 7 15 5 17 2 19 5 22 7 32 11 31 20 30 26 17 26 4 26 3 20z"
+            fill="#fff6de"
+            stroke="#4a0d1f"
+            stroke-width="2"
+          />
+          <path
+            d="M17 7v7M13 8q-3 3-4 8M21 8q3 3 4 8"
+            stroke="#c98f4a"
+            stroke-width="1.8"
+            fill="none"
+            stroke-linecap="round"
+          />
+        </svg>
+        <p id="loading-text">Steaming the momos</p>
+      </div>
+    </div>
+    <noscript>Momo Express needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
