@@ -4,6 +4,8 @@ A 3D delivery game for the browser. Pick up ten hot momos in Kathmandu and ride 
 
 Built with [Three.js](https://threejs.org) and [Vite](https://vite.dev). Every model, map, icon and sound is made in code, so there are no image or audio files to load.
 
+**[Play it now](https://momo-express-nu.vercel.app)**
+
 ## The game
 
 - **Ten maps**: Kathmandu, Chitwan, Pokhara, Ghandruk in the rain, Kathmandu by night, Upper Mustang, Namche Bazaar, Base Camp, the Khumbu Icefall by moonlight, and the whole way up Everest.
